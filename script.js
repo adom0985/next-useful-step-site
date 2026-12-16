@@ -147,35 +147,85 @@
   }
 
   /* ------------------------------------------------------------------------
-     Daily Reminder Switcher
+     Daily Reminder (Date-Based Automatic Daily Rotation from reminders.json)
      ------------------------------------------------------------------------ */
-  const reminders = [
+  const fallbackReminders = [
     "You do not have to see the whole path ahead—just have the courage to take your next useful step today.",
     "A setback is never the end of your story; it is the exact moment your comeback can begin.",
     "One honest conversation with one person can open a door that hesitation kept closed.",
     "Hope gives you direction, and small daily action turns that hope into real progress.",
   ];
 
+  let reminders = fallbackReminders.slice();
   const quoteTextEl = document.getElementById("quote-text");
   const nextQuoteBtn = document.getElementById("next-quote-btn");
   let quoteIndex = 0;
 
+  function getActiveCalendarDayNumber() {
+    const params = new URLSearchParams(window.location.search);
+    const override = params.get("date");
+    if (override && /^\d{4}-\d{2}-\d{2}$/.test(override)) {
+      const parts = override.split("-").map(Number);
+      const ms = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      if (!Number.isNaN(ms)) {
+        return Math.floor(ms / 86400000);
+      }
+    }
+
+    const now = new Date();
+    const localDayUtcMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.floor(localDayUtcMs / 86400000);
+  }
+
+  function showReminderAt(index, animate) {
+    if (!quoteTextEl || reminders.length === 0) return;
+    quoteIndex = ((index % reminders.length) + reminders.length) % reminders.length;
+    const nextReminder = reminders[quoteIndex];
+
+    if (!animate || prefersReducedMotion) {
+      quoteTextEl.textContent = nextReminder;
+      return;
+    }
+
+    quoteTextEl.classList.add("is-switching");
+    window.setTimeout(function () {
+      quoteTextEl.textContent = nextReminder;
+      quoteTextEl.classList.remove("is-switching");
+    }, 210);
+  }
+
+  async function initDailyReminder() {
+    const dayNum = getActiveCalendarDayNumber();
+    showReminderAt(dayNum, false);
+
+    if (typeof window.fetch !== "function" || window.location.protocol === "file:") {
+      return;
+    }
+
+    try {
+      const response = await window.fetch("reminders.json", { cache: "no-store" });
+      if (!response.ok) return;
+
+      const data = await response.json();
+      const loaded = Array.isArray(data) ? data : data && Array.isArray(data.reminders) ? data.reminders : [];
+      const valid = loaded.filter(function (item) {
+        return typeof item === "string" && item.trim().length > 0;
+      });
+
+      if (valid.length > 0) {
+        reminders = valid;
+        showReminderAt(dayNum, false);
+      }
+    } catch (_err) {
+      // Keep fallback reminders cleanly
+    }
+  }
+
   if (quoteTextEl && nextQuoteBtn) {
     nextQuoteBtn.addEventListener("click", function () {
-      quoteIndex = (quoteIndex + 1) % reminders.length;
-      const nextReminder = reminders[quoteIndex];
-
-      if (prefersReducedMotion) {
-        quoteTextEl.textContent = nextReminder;
-        return;
-      }
-
-      quoteTextEl.classList.add("is-switching");
-      window.setTimeout(function () {
-        quoteTextEl.textContent = nextReminder;
-        quoteTextEl.classList.remove("is-switching");
-      }, 210);
+      showReminderAt(quoteIndex + 1, true);
     });
+    initDailyReminder();
   }
 
   /* ------------------------------------------------------------------------

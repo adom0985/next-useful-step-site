@@ -28,14 +28,17 @@ jobs:
       - name: Fetch latest YouTube videos from public RSS feed
         run: python scripts/fetch_videos.py
 
-      - name: Commit and push updated videos.json
+      - name: Validate and update daily reminders pool
+        run: python scripts/update_reminders.py
+
+      - name: Commit and push updated videos and reminders
         run: |
-          if [ -z "$(git status --porcelain videos.json)" ]; then
-            echo "No changes to videos.json."
+          if [ -z "$(git status --porcelain videos.json reminders.json scripts/reminder_queue.json)" ]; then
+            echo "No changes to videos.json or reminders."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add videos.json
-          git commit -m "chore: update latest YouTube videos"
+          git add videos.json reminders.json scripts/reminder_queue.json
+          git commit -m "chore: update daily videos and reminders"
           git push
