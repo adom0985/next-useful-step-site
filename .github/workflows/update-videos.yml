@@ -1,0 +1,41 @@
+name: Update YouTube Videos
+
+on:
+  schedule:
+    # Runs every day at 08:00 UTC
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-videos
+  cancel-in-progress: false
+
+jobs:
+  update-videos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest YouTube videos from public RSS feed
+        run: python scripts/fetch_videos.py
+
+      - name: Commit and push updated videos.json
+        run: |
+          if [ -z "$(git status --porcelain videos.json)" ]; then
+            echo "No changes to videos.json."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos.json
+          git commit -m "chore: update latest YouTube videos"
+          git push
