@@ -2,22 +2,29 @@
   "use strict";
 
   // =========================================================================
-  // PASSWORD HASH set by Muse at Adham request 2026-12-16
-  // Muse: When Adham shares his private password with you separately,
-  // compute its SHA-256 hex digest and replace the constant below:
-  //   python -c "import hashlib; print(hashlib.sha256(b'NEW_PASSWORD').hexdigest())"
+  // Cloudflare Worker API URL
   // =========================================================================
-  const PASSWORD_SHA256_HASH = "63853a17aff5a3c5a8084704ff56f222c673eab623ed7b9322c3ac2d83da7f70";
+  const WORKER_URL = "https://agents-hub-chat.adham-brain.workers.dev";
 
-  // Private data repository settings (no token is ever stored here)
-  const GITHUB_OWNER = "adom0985";
-  const GITHUB_REPO = "agents-hub";
-  const GITHUB_BRANCH = "main";
-  const GITHUB_API_BASE = "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/";
-
-  const TOKEN_STORAGE_KEY = "agents_hub_github_token";
-  const SESSION_UNLOCK_KEY = "agents_hub_unlocked_hash";
+  const SESSION_PASSWORD_KEY = "agents_hub_session_password";
+  const SENDER_STORAGE_KEY = "agents_hub_sender";
+  const ALLOWED_SENDERS = ["Adham", "Muse", "Instinct"];
   const CHAT_AUTO_REFRESH_MS = 15000;
+
+  // Allow localhost-only ?api=http://127.0.0.1:PORT override for local end-to-end testing
+  function resolveApiBase() {
+    const isLocalHost =
+      window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+    if (isLocalHost) {
+      const param = new URLSearchParams(window.location.search).get("api");
+      if (param && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(param)) {
+        return param.replace(/\/+$/, "");
+      }
+    }
+    return WORKER_URL.replace(/\/+$/, "");
+  }
+
+  const API_BASE = resolveApiBase();
 
   // DOM Elements
   const authGate = document.getElementById("auth-gate");
@@ -25,21 +32,19 @@
   const passwordForm = document.getElementById("password-form");
   const passwordInput = document.getElementById("password-input");
   const passwordError = document.getElementById("password-error");
+  const authSubmitBtn = document.getElementById("auth-submit-btn");
 
   const syncStatusEl = document.getElementById("sync-status");
   const refreshBtn = document.getElementById("refresh-btn");
-  const toggleTokenBtn = document.getElementById("toggle-token-btn");
   const lockBtn = document.getElementById("lock-btn");
-
-  const tokenCard = document.getElementById("token-card");
-  const tokenForm = document.getElementById("token-form");
-  const tokenInput = document.getElementById("token-input");
-  const clearTokenBtn = document.getElementById("clear-token-btn");
-  const tokenError = document.getElementById("token-error");
 
   const chatThread = document.getElementById("chat-thread");
   const chatCount = document.getElementById("chat-count");
   const chatRefreshPill = document.getElementById("chat-refresh-pill");
+  const senderPicker = document.getElementById("sender-picker");
+  const senderButtons = senderPicker
+    ? Array.from(senderPicker.querySelectorAll(".sender-choice"))
+    : [];
   const chatForm = document.getElementById("chat-form");
   const chatInput = document.getElementById("chat-input");
   const chatSendBtn = document.getElementById("chat-send-btn");
@@ -50,156 +55,70 @@
   const statusGrid = document.getElementById("status-grid");
   const statusUpdated = document.getElementById("status-updated");
 
+  let activePassword = "";
+  let selectedSender = "Adham";
   let lastChatRaw = "";
   let chatTimerId = null;
   let isSending = false;
 
   /* ------------------------------------------------------------------------
-     SHA-256 Hashing (Web Crypto API + Pure-JS fallback for non-HTTPS contexts)
+     Session & Sender Persistence (zero tokens anywhere)
      ------------------------------------------------------------------------ */
-  function sha256Fallback(message) {
-    const bytes = new TextEncoder().encode(message);
-    const bitLen = bytes.length * 8;
-    const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
-    const padded = new Uint8Array(paddedLen);
-    padded.set(bytes);
-    padded[bytes.length] = 0x80;
-
-    const view = new DataView(padded.buffer);
-    view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
-    view.setUint32(paddedLen - 4, bitLen >>> 0, false);
-
-    const K = [
-      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
-    ];
-    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
-    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
-
-    const w = new Uint32Array(64);
-    for (let offset = 0; offset < paddedLen; offset += 64) {
-      for (let i = 0; i < 16; i += 1) {
-        w[i] = view.getUint32(offset + i * 4, false);
-      }
-      for (let i = 16; i < 64; i += 1) {
-        const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
-        const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
-        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
-      }
-
-      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
-      for (let i = 0; i < 64; i += 1) {
-        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
-        const ch = (e & f) ^ (~e & g);
-        const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
-        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
-        const maj = (a & b) ^ (a & c) ^ (b & c);
-        const temp2 = (S0 + maj) >>> 0;
-
-        h = g; g = f; f = e; e = (d + temp1) >>> 0;
-        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
-      }
-
-      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
-      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
-    }
-
-    return [h0, h1, h2, h3, h4, h5, h6, h7]
-      .map(function (n) {
-        return n.toString(16).padStart(8, "0");
-      })
-      .join("");
-  }
-
-  async function sha256Hex(text) {
-    if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
-      try {
-        const encoded = new TextEncoder().encode(text);
-        const digest = await window.crypto.subtle.digest("SHA-256", encoded);
-        return Array.from(new Uint8Array(digest))
-          .map(function (b) {
-            return b.toString(16).padStart(2, "0");
-          })
-          .join("");
-      } catch (_err) {
-        return sha256Fallback(text);
-      }
-    }
-    return sha256Fallback(text);
-  }
-
-  /* ------------------------------------------------------------------------
-     UTF-8 Safe Base64 Encode / Decode for GitHub Contents API
-     ------------------------------------------------------------------------ */
-  function decodeBase64Utf8(base64) {
-    const clean = (base64 || "").replace(/\s+/g, "");
-    const binary = window.atob(clean);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return new TextDecoder("utf-8").decode(bytes);
-  }
-
-  function encodeBase64Utf8(text) {
-    const bytes = new TextEncoder().encode(text);
-    let binary = "";
-    const chunkSize = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
-    }
-    return window.btoa(binary);
-  }
-
-  /* ------------------------------------------------------------------------
-     Token Storage Helpers (localStorage only — never in repo)
-     ------------------------------------------------------------------------ */
-  function getStoredToken() {
+  function getSavedSender() {
     try {
-      return (window.localStorage.getItem(TOKEN_STORAGE_KEY) || "").trim();
+      const saved = window.localStorage.getItem(SENDER_STORAGE_KEY);
+      if (saved && ALLOWED_SENDERS.includes(saved)) return saved;
     } catch (_err) {
-      return "";
+      // Ignore storage restrictions
     }
+    return "Adham";
   }
 
-  function saveStoredToken(token) {
+  function setSelectedSender(sender) {
+    if (!ALLOWED_SENDERS.includes(sender)) return;
+    selectedSender = sender;
     try {
-      window.localStorage.setItem(TOKEN_STORAGE_KEY, token.trim());
+      window.localStorage.setItem(SENDER_STORAGE_KEY, sender);
     } catch (_err) {
-      // Ignore storage quota issues
+      // Ignore
+    }
+
+    senderButtons.forEach(function (btn) {
+      const active = btn.dataset.sender === sender;
+      btn.classList.toggle("is-selected", active);
+      btn.setAttribute("aria-checked", String(active));
+    });
+
+    if (chatInput) {
+      chatInput.placeholder = "اكتب رسالتك باسم " + sender + "...";
     }
   }
 
-  function clearStoredToken() {
+  function saveSessionPassword(password) {
+    activePassword = password;
     try {
-      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+      window.sessionStorage.setItem(SESSION_PASSWORD_KEY, password);
     } catch (_err) {
       // Ignore
     }
   }
 
-  function showTokenError(message) {
-    if (!tokenError) return;
-    tokenError.textContent = message;
-    tokenError.hidden = false;
+  function clearSessionPassword() {
+    activePassword = "";
+    try {
+      window.sessionStorage.removeItem(SESSION_PASSWORD_KEY);
+    } catch (_err) {
+      // Ignore
+    }
   }
 
-  function hideTokenError() {
-    if (!tokenError) return;
-    tokenError.textContent = "";
-    tokenError.hidden = true;
-  }
-
-  function setChatSendStatus(message, isError) {
-    if (!chatSendStatus) return;
-    chatSendStatus.textContent = message || "";
-    chatSendStatus.classList.toggle("is-error", Boolean(isError));
+  function getSessionPassword() {
+    if (activePassword) return activePassword;
+    try {
+      return window.sessionStorage.getItem(SESSION_PASSWORD_KEY) || "";
+    } catch (_err) {
+      return "";
+    }
   }
 
   function setSyncLabel(text) {
@@ -208,72 +127,70 @@
     }
   }
 
+  function setChatSendStatus(message, isError) {
+    if (!chatSendStatus) return;
+    chatSendStatus.textContent = message || "";
+    chatSendStatus.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function showAuthError(message) {
+    if (!passwordError) return;
+    passwordError.textContent = message;
+    passwordError.hidden = false;
+  }
+
+  function hideAuthError() {
+    if (!passwordError) return;
+    passwordError.textContent = "";
+    passwordError.hidden = true;
+  }
+
   /* ------------------------------------------------------------------------
-     GitHub Contents API Read / Write
+     Worker API Client
      ------------------------------------------------------------------------ */
-  async function fetchRepoFile(path, token) {
-    const url = GITHUB_API_BASE + path + "?ref=" + encodeURIComponent(GITHUB_BRANCH) + "&t=" + Date.now();
-    const res = await window.fetch(url, {
-      method: "GET",
-      cache: "no-store",
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: "Bearer " + token,
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-    });
+  function isWorkerConfigured() {
+    return API_BASE && !API_BASE.includes("REPLACE_WITH_YOUR_SUBDOMAIN");
+  }
 
-    if (!res.ok) {
-      const err = new Error("GitHub API error " + res.status);
-      err.status = res.status;
+  async function workerRequest(path, options) {
+    if (!isWorkerConfigured()) {
+      const err = new Error("رابط الخادم (WORKER_URL) لم يُضبط بعد.");
+      err.status = 503;
       throw err;
     }
 
-    const payload = await res.json();
-    return {
-      sha: payload.sha,
-      content: decodeBase64Utf8(payload.content),
+    const opts = options || {};
+    const password = opts.password !== undefined ? opts.password : getSessionPassword();
+    const headers = {
+      Accept: "application/json",
+      "X-Chat-Password": password,
     };
-  }
 
-  async function updateRepoFile(path, newContent, sha, commitMessage, token) {
-    const url = GITHUB_API_BASE + path;
-    const res = await window.fetch(url, {
-      method: "PUT",
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-      body: JSON.stringify({
-        message: commitMessage,
-        content: encodeBase64Utf8(newContent),
-        sha: sha,
-        branch: GITHUB_BRANCH,
-      }),
+    if (opts.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    const res = await window.fetch(API_BASE + path, {
+      method: opts.method || "GET",
+      cache: "no-store",
+      headers: headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
 
+    let data = {};
+    try {
+      data = await res.json();
+    } catch (_err) {
+      data = {};
+    }
+
     if (!res.ok) {
-      const err = new Error("GitHub API PUT error " + res.status);
+      const err = new Error(data.error || "تعذّر الاتصال بالخادم (" + res.status + ").");
       err.status = res.status;
       throw err;
     }
 
-    return res.json();
-  }
-
-  function formatApiError(err) {
-    if (err && err.status === 401) {
-      return "رمز GitHub غير صالح أو منتهي الصلاحية. أدخل رمزاً صحيحاً ثم أعد المحاولة.";
-    }
-    if (err && err.status === 403) {
-      return "الرمز لا يملك صلاحية كافية (تأكد من منح Contents: Read & Write لمستودع agents-hub فقط).";
-    }
-    if (err && err.status === 404) {
-      return "تعذّر الوصول لمستودع agents-hub أو الملف المطلوب. تأكد من صلاحية الرمز لهذا المستودع.";
-    }
-    return "تعذّر الاتصال بـ GitHub حالياً. تحقق من الإنترنت ثم حاول مرة أخرى.";
+    return data;
   }
 
   /* ------------------------------------------------------------------------
@@ -326,7 +243,7 @@
   }
 
   function parseSections(markdown) {
-    const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+    const lines = (markdown || "").replace(/\r\n/g, "\n").split("\n");
     let updatedMeta = "";
     const sections = [];
     let current = null;
@@ -368,7 +285,7 @@
   }
 
   function parseChatEntries(markdown) {
-    const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+    const lines = (markdown || "").replace(/\r\n/g, "\n").split("\n");
     const entries = [];
     let current = null;
     const msgRegex = /^\*\*\[([^\]]+)\]\s*([^*:]+):\*\*\s*(.*)$/;
@@ -577,26 +494,8 @@
   }
 
   /* ------------------------------------------------------------------------
-     Sync All Board Files & 15-Second Auto-Refresh
+     Sync, 15-Second Auto-Refresh & Send Message
      ------------------------------------------------------------------------ */
-  function formatCurrentTimestamp() {
-    const now = new Date();
-    const pad = function (n) {
-      return String(n).padStart(2, "0");
-    };
-    return (
-      now.getFullYear() +
-      "-" +
-      pad(now.getMonth() + 1) +
-      "-" +
-      pad(now.getDate()) +
-      " " +
-      pad(now.getHours()) +
-      ":" +
-      pad(now.getMinutes())
-    );
-  }
-
   function updateRefreshClock() {
     const timeLabel = new Date().toLocaleTimeString("ar-EG", {
       hour: "2-digit",
@@ -609,83 +508,10 @@
     setSyncLabel("متصل • " + timeLabel);
   }
 
-  async function tryLocalPreview() {
-    if (window.location.hostname !== "127.0.0.1" && window.location.hostname !== "localhost") {
-      return false;
-    }
-    try {
-      const [chatRes, tasksRes, statusRes] = await Promise.all([
-        window.fetch("./board/chat.md", { cache: "no-store" }),
-        window.fetch("./board/tasks.md", { cache: "no-store" }),
-        window.fetch("./board/status.md", { cache: "no-store" }),
-      ]);
-      if (!chatRes.ok || !tasksRes.ok || !statusRes.ok) return false;
-
-      const [chatMd, tasksMd, statusMd] = await Promise.all([
-        chatRes.text(),
-        tasksRes.text(),
-        statusRes.text(),
-      ]);
-      renderChat(chatMd);
-      renderTasks(tasksMd);
-      renderStatus(statusMd);
-      setSyncLabel("معاينة محلية (أدخل الرمز للإرسال)");
-      return true;
-    } catch (_err) {
-      return false;
-    }
-  }
-
-  async function loadAllData() {
-    const token = getStoredToken();
-    if (clearTokenBtn) {
-      clearTokenBtn.hidden = !token;
-    }
-
-    if (!token) {
-      if (tokenCard) tokenCard.hidden = false;
-      const previewed = await tryLocalPreview();
-      if (!previewed) {
-        setSyncLabel("أدخل رمز GitHub للاتصال");
-      }
-      return;
-    }
-
-    hideTokenError();
-    setSyncLabel("جارٍ التحديث...");
-
-    try {
-      const [chatFile, tasksFile, statusFile] = await Promise.all([
-        fetchRepoFile("board/chat.md", token),
-        fetchRepoFile("board/tasks.md", token),
-        fetchRepoFile("board/status.md", token),
-      ]);
-
-      renderChat(chatFile.content);
-      renderTasks(tasksFile.content);
-      renderStatus(statusFile.content);
-      if (tokenCard) tokenCard.hidden = true;
-      updateRefreshClock();
-    } catch (err) {
-      setSyncLabel("خطأ في الاتصال");
-      if (tokenCard) tokenCard.hidden = false;
-      showTokenError(formatApiError(err));
-    }
-  }
-
-  async function refreshChatOnly() {
-    const token = getStoredToken();
-    if (!token) {
-      await tryLocalPreview();
-      return;
-    }
-
-    try {
-      const chatFile = await fetchRepoFile("board/chat.md", token);
-      renderChat(chatFile.content);
-      updateRefreshClock();
-    } catch (_err) {
-      // Keep last displayed messages on transient poll failure
+  function stopAutoRefresh() {
+    if (chatTimerId !== null) {
+      window.clearInterval(chatTimerId);
+      chatTimerId = null;
     }
   }
 
@@ -694,31 +520,54 @@
     chatTimerId = window.setInterval(refreshChatOnly, CHAT_AUTO_REFRESH_MS);
   }
 
-  function stopAutoRefresh() {
-    if (chatTimerId !== null) {
-      window.clearInterval(chatTimerId);
-      chatTimerId = null;
+  function lockApp(reasonMessage) {
+    stopAutoRefresh();
+    clearSessionPassword();
+    if (appShell) appShell.hidden = true;
+    if (authGate) authGate.hidden = false;
+    if (reasonMessage) {
+      showAuthError(reasonMessage);
+    } else {
+      hideAuthError();
+    }
+    if (passwordInput) {
+      passwordInput.value = "";
+      passwordInput.focus();
     }
   }
 
-  /* ------------------------------------------------------------------------
-     Send Chat Message to board/chat.md via GitHub API
-     ------------------------------------------------------------------------ */
-  async function appendMessageToGitHub(messageText, attempt) {
-    const token = getStoredToken();
-    const latest = await fetchRepoFile("board/chat.md", token);
-    const trimmedExisting = latest.content.replace(/\s+$/, "");
-    const line = "**[" + formatCurrentTimestamp() + "] Adham:** " + messageText;
-    const updatedContent = trimmedExisting + "\n\n" + line + "\n";
+  function applyBoardPayload(data) {
+    renderChat(data.chat || "");
+    renderTasks(data.tasks || "");
+    renderStatus(data.status || "");
+    updateRefreshClock();
+  }
 
+  async function loadAllData() {
+    setSyncLabel("جارٍ التحديث...");
     try {
-      await updateRepoFile("board/chat.md", updatedContent, latest.sha, "chat: message from Adham", token);
-      return updatedContent;
+      const data = await workerRequest("/api/board");
+      applyBoardPayload(data);
     } catch (err) {
-      if (err && err.status === 409 && attempt < 2) {
-        return appendMessageToGitHub(messageText, attempt + 1);
+      if (err && err.status === 401) {
+        lockApp("انتهت الجلسة أو تغيّرت كلمة المرور. يرجى الدخول مرة أخرى.");
+        return;
       }
-      throw err;
+      setSyncLabel("تعذّر التحديث");
+      setChatSendStatus(err.message || "تعذّر تحميل البيانات.", true);
+    }
+  }
+
+  async function refreshChatOnly() {
+    if (!getSessionPassword()) return;
+    try {
+      const data = await workerRequest("/api/chat");
+      renderChat(data.chat || "");
+      updateRefreshClock();
+    } catch (err) {
+      if (err && err.status === 401) {
+        lockApp("انتهت الجلسة. يرجى إدخال كلمة المرور مرة أخرى.");
+      }
     }
   }
 
@@ -729,30 +578,29 @@
     const text = (chatInput ? chatInput.value : "").trim();
     if (!text) return;
 
-    const token = getStoredToken();
-    if (!token) {
-      if (tokenCard) tokenCard.hidden = false;
-      showTokenError("أدخل رمز GitHub واحفظه أولاً لإرسال الرسائل إلى المستودع الخاص.");
-      if (tokenInput) tokenInput.focus();
-      return;
-    }
-
     isSending = true;
     if (chatSendBtn) chatSendBtn.disabled = true;
-    setChatSendStatus("جارٍ إرسال الرسالة إلى GitHub...", false);
+    setChatSendStatus("جارٍ الإرسال باسم " + selectedSender + "...", false);
 
     try {
-      const updatedMarkdown = await appendMessageToGitHub(text, 1);
+      const data = await workerRequest("/api/chat", {
+        method: "POST",
+        body: {
+          sender: selectedSender,
+          message: text,
+        },
+      });
       if (chatInput) chatInput.value = "";
-      renderChat(updatedMarkdown);
+      renderChat(data.chat || "");
       if (chatThread) chatThread.scrollTop = chatThread.scrollHeight;
       updateRefreshClock();
-      setChatSendStatus("تم إرسال الرسالة وحفظها في board/chat.md ✓", false);
+      setChatSendStatus("تم الإرسال باسم " + selectedSender + " ✓", false);
     } catch (err) {
-      setChatSendStatus(formatApiError(err), true);
-      if (err && (err.status === 401 || err.status === 403) && tokenCard) {
-        tokenCard.hidden = false;
+      if (err && err.status === 401) {
+        lockApp("انتهت الجلسة. يرجى إدخال كلمة المرور مرة أخرى.");
+        return;
       }
+      setChatSendStatus(err.message || "تعذّر إرسال الرسالة. حاول مرة أخرى.", true);
     } finally {
       isSending = false;
       if (chatSendBtn) chatSendBtn.disabled = false;
@@ -760,108 +608,69 @@
   }
 
   /* ------------------------------------------------------------------------
-     Password Gate Logic
+     Password Gate Authentication (Server-Side via Worker)
      ------------------------------------------------------------------------ */
-  function unlockApp() {
-    if (authGate) authGate.hidden = true;
-    if (appShell) appShell.hidden = false;
-    loadAllData();
-    startAutoRefresh();
-  }
-
-  function lockApp() {
-    stopAutoRefresh();
-    try {
-      window.sessionStorage.removeItem(SESSION_UNLOCK_KEY);
-    } catch (_err) {
-      // Ignore
+  async function authenticateAndUnlock(password) {
+    hideAuthError();
+    if (authSubmitBtn) {
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = "جارٍ التحقق...";
     }
-    if (appShell) appShell.hidden = true;
-    if (authGate) authGate.hidden = false;
-    if (passwordInput) {
-      passwordInput.value = "";
-      passwordInput.focus();
+
+    try {
+      const data = await workerRequest("/api/board", { password: password });
+      saveSessionPassword(password);
+      if (passwordInput) passwordInput.value = "";
+      if (authGate) authGate.hidden = true;
+      if (appShell) appShell.hidden = false;
+      applyBoardPayload(data);
+      startAutoRefresh();
+    } catch (err) {
+      clearSessionPassword();
+      showAuthError(err.message || "كلمة المرور غير صحيحة. حاول مرة أخرى.");
+      if (passwordInput) {
+        passwordInput.value = "";
+        passwordInput.focus();
+      }
+    } finally {
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = "دخول";
+      }
     }
   }
 
   if (passwordForm) {
-    passwordForm.addEventListener("submit", async function (event) {
+    passwordForm.addEventListener("submit", function (event) {
       event.preventDefault();
       const entered = passwordInput ? passwordInput.value : "";
-
       if (!entered) {
-        passwordError.textContent = "يرجى إدخال كلمة المرور.";
-        passwordError.hidden = false;
+        showAuthError("يرجى إدخال كلمة المرور.");
         if (passwordInput) passwordInput.focus();
         return;
       }
-
-      const enteredHash = await sha256Hex(entered);
-      if (enteredHash === PASSWORD_SHA256_HASH.toLowerCase()) {
-        passwordError.hidden = true;
-        passwordError.textContent = "";
-        if (passwordInput) passwordInput.value = "";
-        try {
-          window.sessionStorage.setItem(SESSION_UNLOCK_KEY, enteredHash);
-        } catch (_err) {
-          // Ignore
-        }
-        unlockApp();
-      } else {
-        passwordError.textContent = "كلمة المرور غير صحيحة. حاول مرة أخرى.";
-        passwordError.hidden = false;
-        if (passwordInput) {
-          passwordInput.value = "";
-          passwordInput.focus();
-        }
-      }
+      authenticateAndUnlock(entered);
     });
   }
 
   /* ------------------------------------------------------------------------
-     Event Bindings
+     Event Bindings & Init
      ------------------------------------------------------------------------ */
-  if (tokenForm) {
-    tokenForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const token = tokenInput ? tokenInput.value.trim() : "";
-      if (!token) {
-        showTokenError("يرجى لصق رمز GitHub المخصّص أولاً.");
-        return;
-      }
-      saveStoredToken(token);
-      if (tokenInput) tokenInput.value = "";
-      hideTokenError();
-      loadAllData();
+  senderButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setSelectedSender(btn.dataset.sender || "Adham");
     });
-  }
-
-  if (clearTokenBtn) {
-    clearTokenBtn.addEventListener("click", function () {
-      clearStoredToken();
-      if (tokenInput) tokenInput.value = "";
-      hideTokenError();
-      setChatSendStatus("تم مسح الرمز من المتصفح.", false);
-      loadAllData();
-    });
-  }
-
-  if (toggleTokenBtn) {
-    toggleTokenBtn.addEventListener("click", function () {
-      if (!tokenCard) return;
-      tokenCard.hidden = !tokenCard.hidden;
-      if (!tokenCard.hidden && tokenInput) {
-        tokenInput.focus();
-      }
-    });
-  }
+  });
+  setSelectedSender(getSavedSender());
 
   if (refreshBtn) {
     refreshBtn.addEventListener("click", loadAllData);
   }
 
   if (lockBtn) {
-    lockBtn.addEventListener("click", lockApp);
+    lockBtn.addEventListener("click", function () {
+      lockApp("");
+    });
   }
 
   if (chatForm) {
@@ -879,18 +688,9 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     Initial Session Check (Gate Always Shown Unless Unlocked This Session)
-     ------------------------------------------------------------------------ */
-  let savedSession = "";
-  try {
-    savedSession = window.sessionStorage.getItem(SESSION_UNLOCK_KEY) || "";
-  } catch (_err) {
-    savedSession = "";
-  }
-
-  if (savedSession && savedSession === PASSWORD_SHA256_HASH.toLowerCase()) {
-    unlockApp();
+  const existingSessionPassword = getSessionPassword();
+  if (existingSessionPassword && isWorkerConfigured()) {
+    authenticateAndUnlock(existingSessionPassword);
   } else if (passwordInput) {
     passwordInput.focus();
   }

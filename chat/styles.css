@@ -641,7 +641,64 @@ code {
   display: flex;
   align-items: stretch;
   gap: 0.75rem;
-  margin-top: 1rem;
+  margin-top: 0.85rem;
+}
+
+.sender-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.05rem;
+}
+
+.sender-bar-label {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.sender-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.sender-choice {
+  min-height: 44px;
+  padding: 0.4rem 1.15rem;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sender-choice:hover {
+  transform: translateY(-1px);
+  color: var(--text);
+}
+
+.sender-choice-adham.is-selected {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #0a0f1a;
+}
+
+.sender-choice-muse.is-selected {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #0a0f1a;
+}
+
+.sender-choice-instinct.is-selected {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #0a0f1a;
 }
 
 .chat-textarea {

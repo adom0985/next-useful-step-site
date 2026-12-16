@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Password Gate Screen (Shown First) -->
+  <!-- Password Gate Screen (Verified Server-Side by Cloudflare Worker) -->
   <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
     <div class="auth-card">
       <div class="auth-icon" aria-hidden="true">
@@ -19,7 +19,7 @@
         </svg>
       </div>
       <h1 class="auth-title" id="auth-title">Agents Hub — المحادثة الخاصة</h1>
-      <p class="auth-subtitle">مساحة خاصة بين أدهم وMuse وInstinct فقط. أدخل كلمة المرور للمتابعة.</p>
+      <p class="auth-subtitle">مساحة خاصة بين أدهم وMuse وInstinct فقط. أدخل كلمة المرور للدخول — بدون أي رمز GitHub.</p>
 
       <form class="auth-form" id="password-form" novalidate>
         <label class="sr-only" for="password-input">كلمة المرور</label>
@@ -32,12 +32,12 @@
           required
         />
         <p class="form-error" id="password-error" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary btn-lg auth-submit">دخول</button>
+        <button type="submit" class="btn btn-primary btn-lg auth-submit" id="auth-submit-btn">دخول</button>
       </form>
     </div>
   </section>
 
-  <!-- Main Private App Shell (Hidden Until Password Verified) -->
+  <!-- Main Private App Shell (Hidden Until Server-Side Password Check Passes) -->
   <div class="app-shell" id="app-shell" hidden>
     <header class="topbar">
       <div class="container topbar-inner">
@@ -50,41 +50,14 @@
         </div>
 
         <div class="topbar-actions">
-          <span class="sync-badge" id="sync-status" aria-live="polite">بانتظار الاتصال...</span>
+          <span class="sync-badge" id="sync-status" aria-live="polite">متصل</span>
           <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">تحديث</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="toggle-token-btn">رمز GitHub</button>
           <button type="button" class="btn btn-danger btn-sm" id="lock-btn">قفل</button>
         </div>
       </div>
     </header>
 
     <main class="container main-content">
-      <!-- One-Time GitHub Fine-Grained Token Setup -->
-      <section class="panel panel-token" id="token-card" aria-labelledby="token-heading">
-        <div class="token-head">
-          <h2 class="token-title" id="token-heading">ربط حساب GitHub (مرة واحدة)</h2>
-          <p class="token-note">
-            أدخل رمز GitHub المخصّص (Fine-Grained Token لمستودع <code>agents-hub</code> فقط بصلاحية قراءة وكتابة المحتوى) — يُحفظ في متصفحك فقط ولا يُخزَّن في الكود.
-          </p>
-        </div>
-        <form class="token-form" id="token-form" novalidate>
-          <label class="sr-only" for="token-input">رمز GitHub</label>
-          <input
-            class="text-input token-input"
-            id="token-input"
-            type="password"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="github_pat_..."
-          />
-          <div class="token-buttons">
-            <button type="submit" class="btn btn-primary">حفظ والاتصال</button>
-            <button type="button" class="btn btn-secondary" id="clear-token-btn" hidden>مسح الرمز</button>
-          </div>
-        </form>
-        <p class="form-error" id="token-error" role="alert" hidden></p>
-      </section>
-
       <!-- Quick Jump Links -->
       <nav class="quick-nav" aria-label="أقسام الصفحة">
         <a class="quick-link quick-link-chat" href="#chat-section">المحادثة</a>
@@ -92,11 +65,11 @@
         <a class="quick-link" href="#status-section">الحالة</a>
       </nav>
 
-      <!-- 1. Chat-First Section (board/chat.md) -->
+      <!-- 1. Chat-First Section (board/chat.md via Worker) -->
       <section class="panel panel-chat" id="chat-section" aria-labelledby="chat-heading">
         <div class="panel-head">
           <div>
-            <p class="panel-kicker text-orange">board/chat.md &bull; Adham &bull; Muse &bull; Instinct</p>
+            <p class="panel-kicker text-orange">Adham &bull; Muse &bull; Instinct</p>
             <h2 class="panel-title" id="chat-heading">المحادثة المباشرة الثلاثية</h2>
           </div>
           <span class="auto-refresh-pill" id="chat-refresh-pill">تحديث تلقائي كل 15 ثانية</span>
@@ -110,24 +83,33 @@
         </div>
 
         <div class="chat-thread" id="chat-thread" role="log" aria-live="polite" aria-label="رسائل المحادثة">
-          <p class="empty-state">أدخل رمز GitHub بالأعلى لعرض المحادثة والبدء بالإرسال.</p>
+          <p class="empty-state">جارٍ تحميل المحادثة...</p>
         </div>
 
-        <!-- Message Box & Send Button -->
+        <!-- Sender Picker & Message Composer -->
+        <div class="sender-bar">
+          <span class="sender-bar-label">الإرسال باسم:</span>
+          <div class="sender-picker" id="sender-picker" role="radiogroup" aria-label="اختر اسم المرسل">
+            <button type="button" class="sender-choice sender-choice-adham is-selected" data-sender="Adham" role="radio" aria-checked="true">Adham</button>
+            <button type="button" class="sender-choice sender-choice-muse" data-sender="Muse" role="radio" aria-checked="false">Muse</button>
+            <button type="button" class="sender-choice sender-choice-instinct" data-sender="Instinct" role="radio" aria-checked="false">Instinct</button>
+          </div>
+        </div>
+
         <form class="chat-composer" id="chat-form" novalidate>
           <label class="sr-only" for="chat-input">اكتب رسالتك</label>
           <textarea
             class="text-input chat-textarea"
             id="chat-input"
             rows="2"
-            placeholder="اكتب رسالتك إلى Muse وInstinct..."
+            placeholder="اكتب رسالتك باسم Adham..."
           ></textarea>
           <button type="submit" class="btn btn-primary chat-send-btn" id="chat-send-btn">إرسال</button>
         </form>
         <p class="chat-status" id="chat-send-status" aria-live="polite"></p>
       </section>
 
-      <!-- 2. Tasks Board Section (board/tasks.md) -->
+      <!-- 2. Tasks Board Section (board/tasks.md via Worker) -->
       <section class="panel" id="tasks-section" aria-labelledby="tasks-heading">
         <div class="panel-head">
           <div>
@@ -137,11 +119,11 @@
           <span class="meta-chip" id="tasks-updated"></span>
         </div>
         <div class="tasks-grid" id="tasks-grid">
-          <p class="empty-state">بانتظار تحميل المهام من المستودع الخاص...</p>
+          <p class="empty-state">جارٍ تحميل المهام...</p>
         </div>
       </section>
 
-      <!-- 3. Status Section (board/status.md) -->
+      <!-- 3. Status Section (board/status.md via Worker) -->
       <section class="panel" id="status-section" aria-labelledby="status-heading">
         <div class="panel-head">
           <div>
@@ -151,15 +133,15 @@
           <span class="meta-chip" id="status-updated"></span>
         </div>
         <div class="status-grid" id="status-grid">
-          <p class="empty-state">بانتظار تحميل الحالة من المستودع الخاص...</p>
+          <p class="empty-state">جارٍ تحميل الحالة...</p>
         </div>
       </section>
     </main>
 
     <footer class="footer">
       <div class="container footer-inner">
-        <span>البيانات محفوظة في المستودع الخاص: <code>adom0985/agents-hub</code></span>
-        <span>الرمز محفوظ محلياً في متصفحك فقط</span>
+        <span>المحادثة محمية بكلمة مرور وتُحفظ مباشرة في المستودع الخاص <code>adom0985/agents-hub</code></span>
+        <span>بدون إدخال أي رمز GitHub</span>
       </div>
     </footer>
   </div>
