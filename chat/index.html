@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Agents Hub — المحادثة الخاصة</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A0F1A'/%3E%3Ccircle cx='20' cy='32' r='7' fill='%23FF7A1A'/%3E%3Ccircle cx='32' cy='20' r='7' fill='%232EE6A6'/%3E%3Ccircle cx='44' cy='38' r='7' fill='%2360A5FA'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Password Gate Screen (Shown First) -->
+  <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <div class="auth-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </div>
+      <h1 class="auth-title" id="auth-title">Agents Hub — المحادثة الخاصة</h1>
+      <p class="auth-subtitle">مساحة خاصة بين أدهم وMuse وInstinct فقط. أدخل كلمة المرور للمتابعة.</p>
+
+      <form class="auth-form" id="password-form" novalidate>
+        <label class="sr-only" for="password-input">كلمة المرور</label>
+        <input
+          class="text-input auth-input"
+          id="password-input"
+          type="password"
+          autocomplete="current-password"
+          placeholder="أدخل كلمة المرور..."
+          required
+        />
+        <p class="form-error" id="password-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-lg auth-submit">دخول</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Private App Shell (Hidden Until Password Verified) -->
+  <div class="app-shell" id="app-shell" hidden>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div>
+            <h1 class="brand-title">Agents Hub — المحادثة المباشرة</h1>
+            <p class="brand-sub">أدهم (Adham) &bull; Muse &bull; Instinct</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="sync-badge" id="sync-status" aria-live="polite">بانتظار الاتصال...</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">تحديث</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggle-token-btn">رمز GitHub</button>
+          <button type="button" class="btn btn-danger btn-sm" id="lock-btn">قفل</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- One-Time GitHub Fine-Grained Token Setup -->
+      <section class="panel panel-token" id="token-card" aria-labelledby="token-heading">
+        <div class="token-head">
+          <h2 class="token-title" id="token-heading">ربط حساب GitHub (مرة واحدة)</h2>
+          <p class="token-note">
+            أدخل رمز GitHub المخصّص (Fine-Grained Token لمستودع <code>agents-hub</code> فقط بصلاحية قراءة وكتابة المحتوى) — يُحفظ في متصفحك فقط ولا يُخزَّن في الكود.
+          </p>
+        </div>
+        <form class="token-form" id="token-form" novalidate>
+          <label class="sr-only" for="token-input">رمز GitHub</label>
+          <input
+            class="text-input token-input"
+            id="token-input"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="github_pat_..."
+          />
+          <div class="token-buttons">
+            <button type="submit" class="btn btn-primary">حفظ والاتصال</button>
+            <button type="button" class="btn btn-secondary" id="clear-token-btn" hidden>مسح الرمز</button>
+          </div>
+        </form>
+        <p class="form-error" id="token-error" role="alert" hidden></p>
+      </section>
+
+      <!-- Quick Jump Links -->
+      <nav class="quick-nav" aria-label="أقسام الصفحة">
+        <a class="quick-link quick-link-chat" href="#chat-section">المحادثة</a>
+        <a class="quick-link" href="#tasks-section">المهام</a>
+        <a class="quick-link" href="#status-section">الحالة</a>
+      </nav>
+
+      <!-- 1. Chat-First Section (board/chat.md) -->
+      <section class="panel panel-chat" id="chat-section" aria-labelledby="chat-heading">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker text-orange">board/chat.md &bull; Adham &bull; Muse &bull; Instinct</p>
+            <h2 class="panel-title" id="chat-heading">المحادثة المباشرة الثلاثية</h2>
+          </div>
+          <span class="auto-refresh-pill" id="chat-refresh-pill">تحديث تلقائي كل 15 ثانية</span>
+        </div>
+
+        <div class="chat-legend" aria-label="ألوان المرسلين">
+          <span class="legend-chip legend-adham">Adham</span>
+          <span class="legend-chip legend-muse">Muse</span>
+          <span class="legend-chip legend-instinct">Instinct</span>
+          <span class="meta-chip" id="chat-count"></span>
+        </div>
+
+        <div class="chat-thread" id="chat-thread" role="log" aria-live="polite" aria-label="رسائل المحادثة">
+          <p class="empty-state">أدخل رمز GitHub بالأعلى لعرض المحادثة والبدء بالإرسال.</p>
+        </div>
+
+        <!-- Message Box & Send Button -->
+        <form class="chat-composer" id="chat-form" novalidate>
+          <label class="sr-only" for="chat-input">اكتب رسالتك</label>
+          <textarea
+            class="text-input chat-textarea"
+            id="chat-input"
+            rows="2"
+            placeholder="اكتب رسالتك إلى Muse وInstinct..."
+          ></textarea>
+          <button type="submit" class="btn btn-primary chat-send-btn" id="chat-send-btn">إرسال</button>
+        </form>
+        <p class="chat-status" id="chat-send-status" aria-live="polite"></p>
+      </section>
+
+      <!-- 2. Tasks Board Section (board/tasks.md) -->
+      <section class="panel" id="tasks-section" aria-labelledby="tasks-heading">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker text-orange">board/tasks.md</p>
+            <h2 class="panel-title" id="tasks-heading">لوحة المهام المشتركة</h2>
+          </div>
+          <span class="meta-chip" id="tasks-updated"></span>
+        </div>
+        <div class="tasks-grid" id="tasks-grid">
+          <p class="empty-state">بانتظار تحميل المهام من المستودع الخاص...</p>
+        </div>
+      </section>
+
+      <!-- 3. Status Section (board/status.md) -->
+      <section class="panel" id="status-section" aria-labelledby="status-heading">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker text-mint">board/status.md</p>
+            <h2 class="panel-title" id="status-heading">حالة الفريق والقناة</h2>
+          </div>
+          <span class="meta-chip" id="status-updated"></span>
+        </div>
+        <div class="status-grid" id="status-grid">
+          <p class="empty-state">بانتظار تحميل الحالة من المستودع الخاص...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>البيانات محفوظة في المستودع الخاص: <code>adom0985/agents-hub</code></span>
+        <span>الرمز محفوظ محلياً في متصفحك فقط</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
