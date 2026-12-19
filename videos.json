@@ -4,8 +4,26 @@
   "channelTitle": "NEXT USEFUL STEP",
   "channelUrl": "https://www.youtube.com/@nextusefulstep",
   "feedUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCiL8EoaUyFEC0eYeAmGFfaQ",
-  "updatedAt": "2026-12-18T14:48:24+00:00",
+  "updatedAt": "2026-12-19T13:56:38+00:00",
   "videos": [
+    {
+      "id": "8ue-QiQNhak",
+      "title": "The Hour After the Message",
+      "url": "https://www.youtube.com/shorts/8ue-QiQNhak",
+      "thumbnail": "https://i1.ytimg.com/vi/8ue-QiQNhak/hqdefault.jpg",
+      "published": "2026-12-19T12:07:26+00:00",
+      "description": "The hour after a message arrives is the cheapest hour you will ever spend. #motivation #entrepreneurship #discipline #growth #shorts...",
+      "isShort": true
+    },
+    {
+      "id": "bXKUOyij1oI",
+      "title": "Say the Number | A NEXT USEFUL STEP Story",
+      "url": "https://www.youtube.com/watch?v=bXKUOyij1oI",
+      "thumbnail": "https://i3.ytimg.com/vi/bXKUOyij1oI/hqdefault.jpg",
+      "published": "2026-12-18T16:02:11+00:00",
+      "description": "A boy who could not say his price learns what one clear number can do. This is a work of fiction. The characters and events are invented, not a...",
+      "isShort": false
+    },
     {
       "id": "HVv-3SGEMzA",
       "title": "Write Down What Worked.",
@@ -94,24 +112,6 @@
       "thumbnail": "https://i2.ytimg.com/vi/1NtTCotue34/hqdefault.jpg",
       "published": "2026-12-17T07:14:08+00:00",
       "description": "Ask while the win is still warm. The best moment to ask is the moment they are happiest. https://nextusefulstep.tech",
-      "isShort": true
-    },
-    {
-      "id": "o82gaYgB3VQ",
-      "title": "Less Input, More Output.",
-      "url": "https://www.youtube.com/shorts/o82gaYgB3VQ",
-      "thumbnail": "https://i4.ytimg.com/vi/o82gaYgB3VQ/hqdefault.jpg",
-      "published": "2026-12-17T07:12:15+00:00",
-      "description": "Knowledge you never use becomes a substitute for work. Consume less, ship more. https://nextusefulstep.tech",
-      "isShort": true
-    },
-    {
-      "id": "0QW1zd5rPps",
-      "title": "NEXT USEFUL STEP: Visit Our New Website",
-      "url": "https://www.youtube.com/shorts/0QW1zd5rPps",
-      "thumbnail": "https://i1.ytimg.com/vi/0QW1zd5rPps/hqdefault.jpg",
-      "published": "2026-12-16T20:31:53+00:00",
-      "description": "https://nextusefulstep.tech",
       "isShort": true
     }
   ]
