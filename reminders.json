@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T19:45:00+00:00",
+  "updatedAt": "2026-12-21T17:43:18+00:00",
   "howToAddMore": "Add any new reminder string to the `reminders` array in this file, or place upcoming reminders in `scripts/reminder_queue.json` so the daily GitHub Actions workflow appends them automatically.",
   "reminders": [
     "You do not have to see the whole path ahead—just have the courage to take your next useful step today.",
@@ -66,6 +66,7 @@
     "Notice how far you have already come before deciding how hard the next mile looks.",
     "Keep showing up on the quiet days—those are the days that separate wishers from builders.",
     "Whatever feels heavy right now, pick the smallest useful piece you can move in the next fifteen minutes.",
-    "Tomorrow becomes lighter every time you take one honest step today."
+    "Tomorrow becomes lighter every time you take one honest step today.",
+    "Start before the plan is spotless; real feedback improves work faster than private perfectionism."
   ]
 }
