@@ -4,8 +4,53 @@
   "channelTitle": "NEXT USEFUL STEP",
   "channelUrl": "https://www.youtube.com/@nextusefulstep",
   "feedUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCiL8EoaUyFEC0eYeAmGFfaQ",
-  "updatedAt": "2026-12-21T17:43:18+00:00",
+  "updatedAt": "2026-12-22T15:40:46+00:00",
   "videos": [
+    {
+      "id": "1s-uCk295T0",
+      "title": "Ask What They Tried",
+      "url": "https://www.youtube.com/shorts/1s-uCk295T0",
+      "thumbnail": "https://i2.ytimg.com/vi/1s-uCk295T0/hqdefault.jpg",
+      "published": "2026-12-22T14:52:34+00:00",
+      "description": "You are pitching before you know what they already tried, and they can hear it. #motivation #entrepreneurship #discipline #growth #shorts...",
+      "isShort": true
+    },
+    {
+      "id": "JgIfFpNOTDY",
+      "title": "Track One Number",
+      "url": "https://www.youtube.com/shorts/JgIfFpNOTDY",
+      "thumbnail": "https://i3.ytimg.com/vi/JgIfFpNOTDY/hqdefault.jpg",
+      "published": "2026-12-22T11:53:03+00:00",
+      "description": "You cannot tell if this week was better than last week, because you are tracking nothing. #motivation #entrepreneurship #discipline #growth...",
+      "isShort": true
+    },
+    {
+      "id": "FE1eDx8JiWE",
+      "title": "Ten Minutes Early",
+      "url": "https://www.youtube.com/shorts/FE1eDx8JiWE",
+      "thumbnail": "https://i3.ytimg.com/vi/FE1eDx8JiWE/hqdefault.jpg",
+      "published": "2026-12-22T02:03:30+00:00",
+      "description": "You are not late because of traffic, you are late because you left when you were already late. #motivation #entrepreneurship #discipline #growth...",
+      "isShort": true
+    },
+    {
+      "id": "x4as2fY3qNE",
+      "title": "Name the Next Step",
+      "url": "https://www.youtube.com/shorts/x4as2fY3qNE",
+      "thumbnail": "https://i1.ytimg.com/vi/x4as2fY3qNE/hqdefault.jpg",
+      "published": "2026-12-21T22:51:37+00:00",
+      "description": "Every project that stalls has a next step nobody wrote down. #motivation #entrepreneurship #discipline #growth #shorts https://nextusefulstep.tech",
+      "isShort": true
+    },
+    {
+      "id": "GpNH2QjFn6E",
+      "title": "Do the Small Version",
+      "url": "https://www.youtube.com/shorts/GpNH2QjFn6E",
+      "thumbnail": "https://i4.ytimg.com/vi/GpNH2QjFn6E/hqdefault.jpg",
+      "published": "2026-12-21T17:51:41+00:00",
+      "description": "You are waiting for the week when the big version is possible. #motivation #entrepreneurship #discipline #growth #shorts https://nextusefulstep.tech",
+      "isShort": true
+    },
     {
       "id": "76JNZFnWsjk",
       "title": "Answer With a Time",
@@ -68,51 +113,6 @@
       "published": "2026-12-20T12:00:34+00:00",
       "description": "You are doing the ten-dollar tasks at a hundred-dollar rate, and you call it being hands-on. #motivation #entrepreneurship #discipline #growth...",
       "isShort": true
-    },
-    {
-      "id": "x6r4H_ETZKc",
-      "title": "The Checklist Nobody Writes",
-      "url": "https://www.youtube.com/shorts/x6r4H_ETZKc",
-      "thumbnail": "https://i1.ytimg.com/vi/x6r4H_ETZKc/hqdefault.jpg",
-      "published": "2026-12-20T02:04:14+00:00",
-      "description": "Every task you do twice a week is a task you should write down once. #motivation #entrepreneurship #discipline #growth #shorts...",
-      "isShort": true
-    },
-    {
-      "id": "YqdRqZndlNs",
-      "title": "Write It Once",
-      "url": "https://www.youtube.com/shorts/YqdRqZndlNs",
-      "thumbnail": "https://i2.ytimg.com/vi/YqdRqZndlNs/hqdefault.jpg",
-      "published": "2026-12-19T23:06:34+00:00",
-      "description": "You have explained the same thing four times this month. #motivation #entrepreneurship #discipline #growth #shorts https://nextusefulstep.tech",
-      "isShort": true
-    },
-    {
-      "id": "58oea7Dm41A",
-      "title": "Price the Outcome",
-      "url": "https://www.youtube.com/shorts/58oea7Dm41A",
-      "thumbnail": "https://i2.ytimg.com/vi/58oea7Dm41A/hqdefault.jpg",
-      "published": "2026-12-19T15:01:22+00:00",
-      "description": "You are charging for the hour. The client is buying the result. #motivation #entrepreneurship #discipline #growth #shorts https://nextusefulstep.tech",
-      "isShort": true
-    },
-    {
-      "id": "8ue-QiQNhak",
-      "title": "The Hour After the Message",
-      "url": "https://www.youtube.com/shorts/8ue-QiQNhak",
-      "thumbnail": "https://i1.ytimg.com/vi/8ue-QiQNhak/hqdefault.jpg",
-      "published": "2026-12-19T12:07:26+00:00",
-      "description": "The hour after a message arrives is the cheapest hour you will ever spend. #motivation #entrepreneurship #discipline #growth #shorts...",
-      "isShort": true
-    },
-    {
-      "id": "bXKUOyij1oI",
-      "title": "Say the Number | A NEXT USEFUL STEP Story",
-      "url": "https://www.youtube.com/watch?v=bXKUOyij1oI",
-      "thumbnail": "https://i3.ytimg.com/vi/bXKUOyij1oI/hqdefault.jpg",
-      "published": "2026-12-18T16:02:11+00:00",
-      "description": "A boy who could not say his price learns what one clear number can do. This is a work of fiction. The characters and events are invented, not a...",
-      "isShort": false
     }
   ]
 }
