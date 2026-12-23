@@ -4,8 +4,53 @@
   "channelTitle": "NEXT USEFUL STEP",
   "channelUrl": "https://www.youtube.com/@nextusefulstep",
   "feedUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCiL8EoaUyFEC0eYeAmGFfaQ",
-  "updatedAt": "2026-12-22T15:40:46+00:00",
+  "updatedAt": "2026-12-23T15:38:29+00:00",
   "videos": [
+    {
+      "id": "JT4jiH2_WbQ",
+      "title": "The Second Customer",
+      "url": "https://www.youtube.com/shorts/JT4jiH2_WbQ",
+      "thumbnail": "https://i3.ytimg.com/vi/JT4jiH2_WbQ/hqdefault.jpg",
+      "published": "2026-12-23T14:51:21+00:00",
+      "description": "You spend everything on finding the next customer and nothing on the one you already have. #motivation #entrepreneurship #discipline #growth...",
+      "isShort": true
+    },
+    {
+      "id": "sSkQ1m81ypg",
+      "title": "Pay Yourself First",
+      "url": "https://www.youtube.com/shorts/sSkQ1m81ypg",
+      "thumbnail": "https://i4.ytimg.com/vi/sSkQ1m81ypg/hqdefault.jpg",
+      "published": "2026-12-23T12:27:12+00:00",
+      "description": "The business pays the rent, the tools and the tax, and you take whatever is left at the end. #motivation #entrepreneurship #discipline #growth...",
+      "isShort": true
+    },
+    {
+      "id": "t2-IrCak108",
+      "title": "Five People Is Enough",
+      "url": "https://www.youtube.com/shorts/t2-IrCak108",
+      "thumbnail": "https://i1.ytimg.com/vi/t2-IrCak108/hqdefault.jpg",
+      "published": "2026-12-23T01:52:00+00:00",
+      "description": "You are waiting for the finished version. #motivation #entrepreneurship #discipline #growth #shorts https://nextusefulstep.tech",
+      "isShort": true
+    },
+    {
+      "id": "EIYv0r3ATUg",
+      "title": "Ask for the Introduction",
+      "url": "https://www.youtube.com/shorts/EIYv0r3ATUg",
+      "thumbnail": "https://i2.ytimg.com/vi/EIYv0r3ATUg/hqdefault.jpg",
+      "published": "2026-12-22T22:51:59+00:00",
+      "description": "Do not ask for the job. #motivation #entrepreneurship #discipline #growth #shorts https://nextusefulstep.tech",
+      "isShort": true
+    },
+    {
+      "id": "vEZf_10tOxE",
+      "title": "Set the Deadline Yourself",
+      "url": "https://www.youtube.com/shorts/vEZf_10tOxE",
+      "thumbnail": "https://i3.ytimg.com/vi/vEZf_10tOxE/hqdefault.jpg",
+      "published": "2026-12-22T17:52:52+00:00",
+      "description": "You are waiting for someone to tell you when it is due, and nobody will. #motivation #entrepreneurship #discipline #growth #shorts...",
+      "isShort": true
+    },
     {
       "id": "1s-uCk295T0",
       "title": "Ask What They Tried",
@@ -67,51 +112,6 @@
       "thumbnail": "https://i2.ytimg.com/vi/-H3bzBxHb4A/hqdefault.jpg",
       "published": "2026-12-21T11:52:20+00:00",
       "description": "You stopped asking after the fourth no, and you called it reading the room. #motivation #entrepreneurship #discipline #growth #shorts...",
-      "isShort": true
-    },
-    {
-      "id": "9f2XYB_bU20",
-      "title": "Tax Money Is Not Yours",
-      "url": "https://www.youtube.com/shorts/9f2XYB_bU20",
-      "thumbnail": "https://i2.ytimg.com/vi/9f2XYB_bU20/hqdefault.jpg",
-      "published": "2026-12-21T02:00:20+00:00",
-      "description": "The money sitting in your account is not all yours, and the day it is due you will feel robbed. #motivation #entrepreneurship #discipline #growth...",
-      "isShort": true
-    },
-    {
-      "id": "OVHv77oDJsw",
-      "title": "Say It in Person",
-      "url": "https://www.youtube.com/shorts/OVHv77oDJsw",
-      "thumbnail": "https://i4.ytimg.com/vi/OVHv77oDJsw/hqdefault.jpg",
-      "published": "2026-12-20T23:00:00+00:00",
-      "description": "You sent a message about the thing that went wrong, because a message is easier. #motivation #entrepreneurship #discipline #growth #shorts...",
-      "isShort": true
-    },
-    {
-      "id": "ZfDH7qSj7LE",
-      "title": "Say What You Are Not",
-      "url": "https://www.youtube.com/shorts/ZfDH7qSj7LE",
-      "thumbnail": "https://i3.ytimg.com/vi/ZfDH7qSj7LE/hqdefault.jpg",
-      "published": "2026-12-20T18:00:19+00:00",
-      "description": "You will take any job, and that is why nobody knows what to hire you for. #motivation #entrepreneurship #discipline #growth #shorts...",
-      "isShort": true
-    },
-    {
-      "id": "ewsUC26ZbI8",
-      "title": "Repeat the Promise Back",
-      "url": "https://www.youtube.com/shorts/ewsUC26ZbI8",
-      "thumbnail": "https://i2.ytimg.com/vi/ewsUC26ZbI8/hqdefault.jpg",
-      "published": "2026-12-20T15:00:17+00:00",
-      "description": "They said what they wanted in a meeting, and the two of you left with different versions. #motivation #entrepreneurship #discipline #growth...",
-      "isShort": true
-    },
-    {
-      "id": "2g8eWGrhbkM",
-      "title": "The Cheapest Employee",
-      "url": "https://www.youtube.com/shorts/2g8eWGrhbkM",
-      "thumbnail": "https://i3.ytimg.com/vi/2g8eWGrhbkM/hqdefault.jpg",
-      "published": "2026-12-20T12:00:34+00:00",
-      "description": "You are doing the ten-dollar tasks at a hundred-dollar rate, and you call it being hands-on. #motivation #entrepreneurship #discipline #growth...",
       "isShort": true
     }
   ]
