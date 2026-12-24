@@ -4,8 +4,53 @@
   "channelTitle": "NEXT USEFUL STEP",
   "channelUrl": "https://www.youtube.com/@nextusefulstep",
   "feedUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCiL8EoaUyFEC0eYeAmGFfaQ",
-  "updatedAt": "2026-12-23T15:38:29+00:00",
+  "updatedAt": "2026-12-24T15:33:25+00:00",
   "videos": [
+    {
+      "id": "jFw5ABTIMDk",
+      "title": "It Is the Same Hour Every Day",
+      "url": "https://www.youtube.com/shorts/jFw5ABTIMDk",
+      "thumbnail": "https://i3.ytimg.com/vi/jFw5ABTIMDk/hqdefault.jpg",
+      "published": "2026-12-24T14:58:18+00:00",
+      "description": "It is the same hour every day. One hour that quietly disappears into the phone, the errand, the small yes. https://nextusefulstep.tech",
+      "isShort": true
+    },
+    {
+      "id": "BGcErn_sjJ0",
+      "title": "The Thing You Are Avoiding Is Small",
+      "url": "https://www.youtube.com/shorts/BGcErn_sjJ0",
+      "thumbnail": "https://i3.ytimg.com/vi/BGcErn_sjJ0/hqdefault.jpg",
+      "published": "2026-12-24T11:59:23+00:00",
+      "description": "The thing you are avoiding is not as big as it feels. It grew because you kept looking at it in the dark. https://nextusefulstep.tech",
+      "isShort": true
+    },
+    {
+      "id": "CnHNMIFeqf4",
+      "title": "The Late Invoice Call",
+      "url": "https://www.youtube.com/shorts/CnHNMIFeqf4",
+      "thumbnail": "https://i4.ytimg.com/vi/CnHNMIFeqf4/hqdefault.jpg",
+      "published": "2026-12-24T01:51:11+00:00",
+      "description": "The invoice is thirty days old and you are being polite about it. #motivation #entrepreneurship #discipline #growth #shorts...",
+      "isShort": true
+    },
+    {
+      "id": "UD2hrbZb8vY",
+      "title": "The Free Day Goes First",
+      "url": "https://www.youtube.com/shorts/UD2hrbZb8vY",
+      "thumbnail": "https://i2.ytimg.com/vi/UD2hrbZb8vY/hqdefault.jpg",
+      "published": "2026-12-23T22:51:17+00:00",
+      "description": "You cleared Thursday for the work, and by noon the day belonged to everyone else. #motivation #entrepreneurship #discipline #growth #shorts...",
+      "isShort": true
+    },
+    {
+      "id": "89wz91DEKSI",
+      "title": "Ask the Stupid Question",
+      "url": "https://www.youtube.com/shorts/89wz91DEKSI",
+      "thumbnail": "https://i1.ytimg.com/vi/89wz91DEKSI/hqdefault.jpg",
+      "published": "2026-12-23T17:51:26+00:00",
+      "description": "You have been doing it the long way for months because you did not want to ask a basic question. #motivation #entrepreneurship #discipline #growth...",
+      "isShort": true
+    },
     {
       "id": "JT4jiH2_WbQ",
       "title": "The Second Customer",
@@ -67,51 +112,6 @@
       "thumbnail": "https://i3.ytimg.com/vi/JgIfFpNOTDY/hqdefault.jpg",
       "published": "2026-12-22T11:53:03+00:00",
       "description": "You cannot tell if this week was better than last week, because you are tracking nothing. #motivation #entrepreneurship #discipline #growth...",
-      "isShort": true
-    },
-    {
-      "id": "FE1eDx8JiWE",
-      "title": "Ten Minutes Early",
-      "url": "https://www.youtube.com/shorts/FE1eDx8JiWE",
-      "thumbnail": "https://i3.ytimg.com/vi/FE1eDx8JiWE/hqdefault.jpg",
-      "published": "2026-12-22T02:03:30+00:00",
-      "description": "You are not late because of traffic, you are late because you left when you were already late. #motivation #entrepreneurship #discipline #growth...",
-      "isShort": true
-    },
-    {
-      "id": "x4as2fY3qNE",
-      "title": "Name the Next Step",
-      "url": "https://www.youtube.com/shorts/x4as2fY3qNE",
-      "thumbnail": "https://i1.ytimg.com/vi/x4as2fY3qNE/hqdefault.jpg",
-      "published": "2026-12-21T22:51:37+00:00",
-      "description": "Every project that stalls has a next step nobody wrote down. #motivation #entrepreneurship #discipline #growth #shorts https://nextusefulstep.tech",
-      "isShort": true
-    },
-    {
-      "id": "GpNH2QjFn6E",
-      "title": "Do the Small Version",
-      "url": "https://www.youtube.com/shorts/GpNH2QjFn6E",
-      "thumbnail": "https://i4.ytimg.com/vi/GpNH2QjFn6E/hqdefault.jpg",
-      "published": "2026-12-21T17:51:41+00:00",
-      "description": "You are waiting for the week when the big version is possible. #motivation #entrepreneurship #discipline #growth #shorts https://nextusefulstep.tech",
-      "isShort": true
-    },
-    {
-      "id": "76JNZFnWsjk",
-      "title": "Answer With a Time",
-      "url": "https://www.youtube.com/shorts/76JNZFnWsjk",
-      "thumbnail": "https://i4.ytimg.com/vi/76JNZFnWsjk/hqdefault.jpg",
-      "published": "2026-12-21T15:09:33+00:00",
-      "description": "The message that sits unanswered is usually one you cannot answer yet. #motivation #entrepreneurship #discipline #growth #shorts...",
-      "isShort": true
-    },
-    {
-      "id": "-H3bzBxHb4A",
-      "title": "Count the No's",
-      "url": "https://www.youtube.com/shorts/-H3bzBxHb4A",
-      "thumbnail": "https://i2.ytimg.com/vi/-H3bzBxHb4A/hqdefault.jpg",
-      "published": "2026-12-21T11:52:20+00:00",
-      "description": "You stopped asking after the fourth no, and you called it reading the room. #motivation #entrepreneurship #discipline #growth #shorts...",
       "isShort": true
     }
   ]
